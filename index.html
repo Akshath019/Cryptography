@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Digital Forensics — NIST Mr. Evil Case</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --green: #00ff41;
+      --red:   #e94560;
+      --bg:    #0d0d0d;
+      --card:  #111827;
+      --border:#1f2937;
+      --side:  260px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: #d1d5db; font-family: 'Courier New', monospace; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: fixed; top: 0; left: 0;
+      width: var(--side); height: 100vh;
+      background: #080808; border-right: 1px solid #1a1a1a;
+      overflow-y: auto; z-index: 999;
+    }
+    .sb-logo {
+      padding: 18px 20px; border-bottom: 1px solid #1a1a1a;
+      background: #030303;
+    }
+    .sb-logo h6 { color: var(--green); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+    .sb-logo p  { color: #555; font-size: 10px; margin-top: 4px; }
+    .sb-section { padding: 14px 20px 4px; font-size: 9px; color: #333; text-transform: uppercase; letter-spacing: 2px; }
+    .sidebar a {
+      display: block; padding: 9px 20px; color: #555;
+      text-decoration: none; font-size: 12px;
+      border-left: 3px solid transparent; transition: .2s;
+    }
+    .sidebar a:hover, .sidebar a.active {
+      color: var(--green); border-left-color: var(--green);
+      background: rgba(0,255,65,.04);
+    }
+
+    /* ── MAIN ── */
+    .main { margin-left: var(--side); padding: 30px; }
+
+    /* ── BANNER ── */
+    .classified {
+      background: var(--red); color: #fff; text-align: center;
+      padding: 5px; font-size: 11px; letter-spacing: 4px;
+      font-weight: bold; border-radius: 4px; margin-bottom: 24px;
+    }
+
+    /* ── HERO CARD ── */
+    .hero {
+      background: linear-gradient(135deg,#111827,#0f172a);
+      border: 1px solid #00ff4122; border-radius: 10px;
+      padding: 28px; margin-bottom: 24px; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background: linear-gradient(90deg, var(--green), #3b82f6);
+    }
+
+    /* ── STATS ── */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 14px; margin-bottom: 28px; }
+    .stat { background: var(--card); border:1px solid var(--border); border-radius:8px; padding:18px; text-align:center; }
+    .stat-val { font-size: 30px; font-weight: bold; color: var(--green); }
+    .stat-lbl { font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing:1px; margin-top:4px; }
+    .stat-val.red { color: var(--red); }
+
+    /* ── PHASE HEADER ── */
+    .phase-hdr { border-bottom: 1px solid #1f2937; padding-bottom: 10px; margin: 40px 0 18px; }
+    .phase-hdr h4 { color: var(--green); font-size: 15px; }
+    .phase-hdr p  { color: #6b7280; font-size: 12px; margin-top: 4px; }
+
+    /* ── QUESTION CARD ── */
+    .q-card { background: var(--card); border:1px solid var(--border); border-radius:8px; margin-bottom:16px; overflow:hidden; }
+    .q-card-head {
+      background: #0f172a; padding:11px 18px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .q-num {
+      background: var(--green); color:#000; font-weight:bold;
+      font-size:11px; padding:2px 8px; border-radius:4px; min-width:28px; text-align:center;
+    }
+    .q-card-head h6 { color:#f1f5f9; font-size:13px; flex:1; }
+    .q-card-body { padding: 18px; }
+
+    /* ── BADGES ── */
+    .bconfirm { background:rgba(0,255,65,.15); color:var(--green); border:1px solid var(--green); font-size:10px; padding:2px 8px; border-radius:20px; white-space:nowrap; }
+    .bcritical { background:rgba(233,69,96,.15); color:var(--red); border:1px solid var(--red); font-size:10px; padding:2px 8px; border-radius:20px; white-space:nowrap; }
+    .bpending  { background:rgba(251,191,36,.15); color:#fbbf24; border:1px solid #fbbf24; font-size:10px; padding:2px 8px; border-radius:20px; white-space:nowrap; }
+
+    /* ── ANSWER BOX ── */
+    .ans { background:#030712; border:1px solid #00ff4120; border-radius:6px; padding:14px; margin-top:10px; }
+    .ans .lbl { color:var(--green); font-size:10px; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+    .ans .val { color:#f1f5f9; font-size:14px; line-height:1.7; }
+
+    /* ── CMD BOX ── */
+    .cmd { background:#000; border:1px solid #222; border-radius:6px; padding:10px 14px; margin-top:10px; font-size:12px; color:var(--green); }
+    .cmd::before { content:'$ '; color:#4b5563; }
+
+    /* ── TABLE ── */
+    .ftable { width:100%; border-collapse:collapse; font-size:13px; }
+    .ftable th { background:#0f172a; color:var(--green); padding:10px 14px; text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:1px; }
+    .ftable td { padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    .ftable tr:hover td { background:rgba(0,255,65,.02); }
+
+    /* ── SUSPECT CARD ── */
+    .suspect { background:linear-gradient(135deg,#111827,#0f172a); border:1px solid #e9456030; border-radius:8px; padding:22px; text-align:center; }
+    .s-avatar {
+      width:70px; height:70px; border-radius:50%;
+      background:linear-gradient(135deg,#e94560,#1e3a5f);
+      display:flex; align-items:center; justify-content:center;
+      font-size:32px; margin:0 auto 12px; border:3px solid var(--red);
+    }
+
+    /* ── TIMELINE ── */
+    .tl { position:relative; padding-left:26px; }
+    .tl::before { content:''; position:absolute; left:8px; top:0; bottom:0; width:2px; background:#1f2937; }
+    .tl-item { position:relative; margin-bottom:16px; }
+    .tl-item::before { content:''; position:absolute; left:-20px; top:5px; width:9px; height:9px; border-radius:50%; background:var(--green); border:2px solid var(--bg); }
+    .tl-time  { color:var(--green); font-size:11px; }
+    .tl-event { color:#9ca3af; font-size:13px; }
+
+    /* ── CONCLUSION ── */
+    .verdict-box { background:linear-gradient(135deg,#1a0010,#220015); border:2px solid var(--red); border-radius:10px; padding:36px; text-align:center; }
+    .verdict-txt { font-size:52px; font-weight:bold; color:var(--red); text-shadow:0 0 30px rgba(233,69,96,.5); margin:16px 0; }
+    .ev-list { text-align:left; font-size:13px; color:#d1d5db; line-height:2.2; list-style:none; padding:0; }
+    .ev-list li::before { content:'✅  '; }
+
+    section { scroll-margin-top: 20px; }
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-track { background:#080808; }
+    ::-webkit-scrollbar-thumb { background:#1f2937; border-radius:3px; }
+    @media(max-width:768px){ .sidebar{display:none;} .main{margin-left:0;} }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <h6><i class="fas fa-shield-halved"></i>&nbsp; Forensics Report</h6>
+    <p>NIST Mr. Evil Case · 2004</p>
+  </div>
+  <div class="sb-section">Case Info</div>
+  <a href="#overview"><i class="fas fa-folder-open fa-fw me-2"></i>Case Overview</a>
+  <a href="#suspect"><i class="fas fa-user-secret fa-fw me-2"></i>Suspect Profile</a>
+  <a href="#tools"><i class="fas fa-screwdriver-wrench fa-fw me-2"></i>Forensic Tools</a>
+  <div class="sb-section">Investigation</div>
+  <a href="#p1"><i class="fas fa-hard-drive fa-fw me-2"></i>Image Acquisition</a>
+  <a href="#p2"><i class="fas fa-desktop fa-fw me-2"></i>System Info (Q2–Q6)</a>
+  <a href="#p3"><i class="fas fa-network-wired fa-fw me-2"></i>Network &amp; Domain (Q7–Q8)</a>
+  <a href="#p4"><i class="fas fa-users fa-fw me-2"></i>User Accounts (Q9–Q11)</a>
+  <a href="#p5"><i class="fas fa-fingerprint fa-fw me-2"></i>Identity Proof (Q12)</a>
+  <a href="#p6"><i class="fas fa-wifi fa-fw me-2"></i>Network Cards (Q13–Q15)</a>
+  <a href="#p7"><i class="fas fa-bug fa-fw me-2"></i>Hacking Software (Q16)</a>
+  <a href="#p8"><i class="fas fa-envelope fa-fw me-2"></i>Email &amp; News (Q17–Q20)</a>
+  <a href="#p9"><i class="fas fa-comments fa-fw me-2"></i>IRC Activity (Q21–Q22)</a>
+  <a href="#p10"><i class="fas fa-satellite-dish fa-fw me-2"></i>Packet Capture (Q23–Q27)</a>
+  <a href="#p11"><i class="fas fa-trash fa-fw me-2"></i>Recycle Bin (Q28–Q30)</a>
+  <a href="#p12"><i class="fas fa-virus-slash fa-fw me-2"></i>Antivirus (Q31)</a>
+  <div class="sb-section">Result</div>
+  <a href="#conclusion"><i class="fas fa-gavel fa-fw me-2"></i>Conclusion</a>
+</div>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main">
+
+  <div class="classified">⚠&nbsp; FORENSIC INVESTIGATION REPORT — CASE FILE: NIST-MR-EVIL-2004 &nbsp;⚠</div>
+
+  <!-- ── OVERVIEW ── -->
+  <section id="overview">
+    <div class="hero">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h2 style="color:var(--green);">NIST Hacking Case</h2>
+          <h6 style="color:#6b7280; margin:6px 0 18px;">Digital Forensics Investigation Report</h6>
+          <div class="row g-2" style="font-size:13px;">
+            <div class="col-sm-6"><span style="color:#6b7280;">Date Found:</span><span style="color:#fff; margin-left:8px;">September 20, 2004</span></div>
+            <div class="col-sm-6"><span style="color:#6b7280;">Device:</span><span style="color:#fff; margin-left:8px;">Dell CPi Notebook</span></div>
+            <div class="col-sm-6"><span style="color:#6b7280;">Serial #:</span><span style="color:#fff; margin-left:8px;">VLQLW</span></div>
+            <div class="col-sm-6"><span style="color:#6b7280;">Hardware:</span><span style="color:#fff; margin-left:8px;">Wireless PCMCIA + 802.11b Antenna</span></div>
+          </div>
+        </div>
+        <div class="col-md-4 text-end mt-3 mt-md-0">
+          <div style="color:#6b7280; font-size:11px;">CASE STATUS</div>
+          <div style="color:#fbbf24; font-size:22px; font-weight:bold;">INVESTIGATED</div>
+          <div style="color:#6b7280; font-size:11px; margin-top:8px;">31 Questions · 12 Phases</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat"><div class="stat-val">31</div><div class="stat-lbl">Questions</div></div>
+      <div class="stat"><div class="stat-val">6</div><div class="stat-lbl">Hacking Tools</div></div>
+      <div class="stat"><div class="stat-val">365</div><div class="stat-lbl">Deleted Files</div></div>
+      <div class="stat"><div class="stat-val">1</div><div class="stat-lbl">PCAP File</div></div>
+      <div class="stat"><div class="stat-val red">GUILTY</div><div class="stat-lbl">Verdict</div></div>
+    </div>
+
+    <!-- Scenario -->
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-file-lines" style="color:var(--green)"></i><h6>Case Scenario</h6></div>
+      <div class="q-card-body" style="font-size:14px; line-height:1.9; color:#9ca3af;">
+        On <strong style="color:var(--green);">September 20, 2004</strong>, a Dell CPi notebook (Serial #VLQLW) was found abandoned with a wireless PCMCIA card and a homemade 802.11b antenna attached. It is suspected the machine was used for <strong style="color:var(--red);">hacking</strong> and may be tied to suspect <strong style="color:var(--red);">Greg Schardt</strong>, also known online as <strong style="color:var(--red);">"Mr. Evil"</strong>.
+        <br><br>
+        Associates report that Schardt would park near public Wi-Fi hotspots (Starbucks, T-Mobile) and <strong style="color:var(--red);">intercept internet traffic</strong> to steal credit card numbers, usernames, and passwords.
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SUSPECT ── -->
+  <section id="suspect">
+    <div class="phase-hdr"><h4><i class="fas fa-user-secret me-2"></i>Suspect Profile</h4></div>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="suspect">
+          <div class="s-avatar">👤</div>
+          <h5 style="color:var(--red);">Greg Schardt</h5>
+          <p style="color:#6b7280; font-size:12px;">aka "Mr. Evil"</p>
+          <hr style="border-color:#1f2937; margin:12px 0;">
+          <div style="font-size:13px; text-align:left;">
+            <div class="mb-2"><span style="color:#6b7280;">Alias:</span> <span style="color:var(--red);">Mr. Evil</span></div>
+            <div class="mb-2"><span style="color:#6b7280;">Email:</span> <span style="color:var(--green);">mrevil@usamail.net</span></div>
+            <div class="mb-2"><span style="color:#6b7280;">Method:</span> Wi-Fi Packet Sniffing</div>
+            <div class="mb-2"><span style="color:#6b7280;">Targets:</span> Public Hotspots (Starbucks, T-Mobile)</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="q-card h-100">
+          <div class="q-card-head"><i class="fas fa-clock" style="color:var(--green)"></i><h6>Case Timeline</h6></div>
+          <div class="q-card-body">
+            <div class="tl">
+              <div class="tl-item"><div class="tl-time">2004-08-19 22:48:27 UTC</div><div class="tl-event">Windows XP Professional installed on Dell CPi laptop</div></div>
+              <div class="tl-item"><div class="tl-time">August 2004</div><div class="tl-event">Hacking tools installed: Ethereal, NetStumbler, Cain &amp; Abel, WinPcap, Anonymizer, 123 Write All Stored Passwords</div></div>
+              <div class="tl-item"><div class="tl-time">August 2004</div><div class="tl-event">IRC chats in #hacker, #cracking, #Elite channels as "Mr. Evil"</div></div>
+              <div class="tl-item"><div class="tl-time">August 2004</div><div class="tl-event">Wi-Fi traffic intercepted and saved as Intercepted.pcap using Ethereal</div></div>
+              <div class="tl-item"><div class="tl-time">2004-08-27 15:46:33 UTC</div><div class="tl-event">Last recorded computer shutdown</div></div>
+              <div class="tl-item"><div class="tl-time">2004-09-20</div><div class="tl-event">Laptop found abandoned — forensic investigation begins</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TOOLS ── -->
+  <section id="tools">
+    <div class="phase-hdr"><h4><i class="fas fa-screwdriver-wrench me-2"></i>Forensic Tools Used</h4><p>Linux-based digital forensics toolkit</p></div>
+    <div class="q-card">
+      <div class="q-card-body p-0">
+        <table class="ftable">
+          <thead><tr><th>Tool</th><th>Purpose</th><th>Questions Answered</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--green);">wget</td><td>Download files</td><td>Image download</td></tr>
+            <tr><td style="color:var(--green);">md5sum</td><td>Hash verification</td><td>Q1</td></tr>
+            <tr><td style="color:var(--green);">mmls (Sleuth Kit)</td><td>Disk partition viewer</td><td>Q2</td></tr>
+            <tr><td style="color:var(--green);">regrip / reglookup</td><td>Windows Registry parser</td><td>Q3, Q4, Q5, Q6, Q8, Q9, Q10, Q11</td></tr>
+            <tr><td style="color:var(--green);">evtparse</td><td>Event log parser</td><td>Q7</td></tr>
+            <tr><td style="color:var(--green);">strings</td><td>Extract text from binary files</td><td>Q17, Q24, Q25</td></tr>
+            <tr><td style="color:var(--green);">grep / egrep</td><td>Pattern search</td><td>Q12, Q14, Q17, Q26</td></tr>
+            <tr><td style="color:var(--green);">losetup / mount</td><td>Mount disk image as filesystem</td><td>Q12, Q16, Q23</td></tr>
+            <tr><td style="color:var(--green);">Wireshark</td><td>Network packet analyzer</td><td>Q23, Q24, Q25, Q26, Q27</td></tr>
+            <tr><td style="color:var(--green);">rifiuti2</td><td>Recycle Bin INFO2 analyzer</td><td>Q28, Q29, Q30</td></tr>
+            <tr><td style="color:var(--green);">ClamAV</td><td>Open-source antivirus scanner</td><td>Q31</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 1 ── -->
+  <section id="p1">
+    <div class="phase-hdr"><h4><i class="fas fa-hard-drive me-2"></i>Phase 1 — Image Acquisition &amp; Verification</h4><p>Downloading, merging, and verifying the forensic disk image</p></div>
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q1</span><h6>What is the image hash? Does the acquisition and verification hash match?</h6><span class="bconfirm ms-auto">VERIFIED</span></div>
+      <div class="q-card-body">
+        <p style="color:#6b7280; font-size:13px;">The DD image was downloaded in 8 parts using wget, merged into a single file, and the MD5 hash was computed and compared against the provided reference hash.</p>
+        <div class="cmd">wget [image parts x8] &amp;&amp; cat image.00? > image.dd &amp;&amp; md5sum image.dd</div>
+        <div class="ans"><div class="lbl">Finding</div><div class="val">Acquisition hash and verification hash <strong style="color:var(--green);">MATCH</strong> — the disk image is forensically sound and has not been tampered with.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 2 ── -->
+  <section id="p2">
+    <div class="phase-hdr"><h4><i class="fas fa-desktop me-2"></i>Phase 2 — Operating System &amp; System Information</h4><p>Q2 through Q6</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q2</span><h6>What operating system was used on the computer?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">mmls image.dd</div>
+        <div class="ans"><div class="lbl">Operating System</div><div class="val" style="color:var(--green);">Windows XP Professional (NTFS partition)</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q3</span><h6>When was the OS install date?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">regrip.pl -r SOFTWARE -p winver</div>
+        <div class="ans"><div class="lbl">Install Date</div><div class="val" style="color:var(--green); font-size:18px;">2004-08-19 &nbsp;22:48:27 UTC</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q4</span><h6>What is the timezone setting?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">regrip.pl -r SYSTEM -p timezone</div>
+        <div class="ans"><div class="lbl">Timezone</div><div class="val">Central Standard Time (CST) — UTC−6</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q5</span><h6>Who is the registered owner?</h6><span class="bcritical ms-auto">KEY EVIDENCE</span></div>
+      <div class="q-card-body">
+        <div class="cmd">regrip.pl -r SOFTWARE -p winver | grep -i owner</div>
+        <div class="ans"><div class="lbl">Registered Owner</div><div class="val" style="color:var(--red); font-size:18px;">Greg Schardt</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q6</span><h6>What is the computer account name?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">regrip.pl -r SYSTEM -p compname</div>
+        <div class="ans"><div class="lbl">Computer Name</div><div class="val" style="color:var(--green);">N-1A9ODN6ZXK4LQ</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 3 ── -->
+  <section id="p3">
+    <div class="phase-hdr"><h4><i class="fas fa-network-wired me-2"></i>Phase 3 — Network &amp; Domain Configuration</h4><p>Q7 through Q8</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q7</span><h6>What is the primary domain (workgroup) name?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <p style="color:#6b7280; font-size:13px;">Found by parsing the Windows System event log with evtparse and searching for workgroup entries.</p>
+        <div class="cmd">evtparse.pl -f System.evt | grep -i workgroup</div>
+        <div class="ans"><div class="lbl">Workgroup / Domain</div><div class="val" style="color:var(--green);">WORKGROUP</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q8</span><h6>When was the last recorded computer shutdown date/time?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">regrip.pl -r SYSTEM -p shutdown</div>
+        <div class="ans"><div class="lbl">Last Shutdown</div><div class="val" style="color:var(--green); font-size:18px;">2004-08-27 &nbsp;15:46:33 UTC</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 4 ── -->
+  <section id="p4">
+    <div class="phase-hdr"><h4><i class="fas fa-users me-2"></i>Phase 4 — User Account Analysis</h4><p>Q9 through Q11 — Windows SAM registry</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q9</span><h6>How many accounts are recorded (total number)?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">regrip.pl -r SAM -p samparse</div>
+        <div class="ans">
+          <div class="lbl">Total Accounts: 5</div>
+          <div class="val">
+            <table style="width:100%; font-size:13px; margin-top:8px;">
+              <tr style="color:#6b7280; border-bottom:1px solid #1f2937;"><td style="padding:5px;">Account</td><td>Type</td><td>Login Count</td></tr>
+              <tr><td style="color:var(--red); padding:5px 5px 3px;">Mr. Evil</td><td>User</td><td style="color:var(--green);">Highest</td></tr>
+              <tr><td style="padding:3px 5px;">Administrator</td><td>Built-in</td><td>Low</td></tr>
+              <tr><td style="padding:3px 5px;">Guest</td><td>Built-in</td><td>0</td></tr>
+              <tr><td style="padding:3px 5px;">HelpAssistant</td><td>System</td><td>0</td></tr>
+              <tr><td style="padding:3px 5px;">SUPPORT_388945a0</td><td>System</td><td>0</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q10</span><h6>What is the account name of the user who mostly uses the computer?</h6><span class="bcritical ms-auto">KEY EVIDENCE</span></div>
+      <div class="q-card-body">
+        <div class="ans"><div class="lbl">Primary User</div><div class="val" style="color:var(--red); font-size:20px;">Mr. Evil</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q11</span><h6>Who was the last user to logon to the computer?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="ans"><div class="lbl">Last Logon</div><div class="val" style="color:var(--red);">Mr. Evil</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 5 ── -->
+  <section id="p5">
+    <div class="phase-hdr"><h4><i class="fas fa-fingerprint me-2"></i>Phase 5 — Identity Proof</h4><p>Q12 — Linking Greg Schardt to "Mr. Evil"</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q12</span><h6>What file proves Greg Schardt is Mr. Evil and is the administrator of this computer?</h6><span class="bcritical ms-auto">CRITICAL EVIDENCE</span></div>
+      <div class="q-card-body">
+        <div class="cmd">grep -ri "Greg Schardt" /mnt/dd_image/</div>
+        <div class="ans"><div class="lbl">File Found</div><div class="val" style="color:var(--green);">C:\Program Files\Look@LAN\irunin.ini</div></div>
+        <div class="ans" style="margin-top:10px;">
+          <div class="lbl">Explanation</div>
+          <div class="val"><strong>Look@LAN</strong> is a network monitoring tool. Its config file <strong>irunin.ini</strong> stores the owner name <span style="color:var(--red);">"Greg Schardt"</span> alongside the username <span style="color:var(--red);">"Mr. Evil"</span> — directly linking the suspect's real identity to his online alias. Greg Schardt is also the machine's Administrator.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 6 ── -->
+  <section id="p6">
+    <div class="phase-hdr"><h4><i class="fas fa-wifi me-2"></i>Phase 6 — Network Cards &amp; IP / MAC Analysis</h4><p>Q13 through Q15</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q13</span><h6>List the network cards used by this computer.</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="ans">
+          <div class="lbl">Network Interface Cards (NICs)</div>
+          <div class="val">
+            1. <span style="color:var(--green);">Xircom CardBus Ethernet 10/100</span> — Wired NIC<br>
+            2. <span style="color:var(--green);">Compaq WL110 Wireless LAN PC Card</span> — 802.11b Wireless NIC
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q14</span><h6>What are the IP address and MAC address of the computer?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">egrep -rIl "\b([0-9]{'{1,3}'}\\.){'{3}'}[0-9]{'{1,3}'}\b" /mnt/dd_image/ > ip_files.txt</div>
+        <div class="row mt-3 g-3">
+          <div class="col-md-6"><div class="ans"><div class="lbl">IP Address</div><div class="val" style="color:var(--green); font-size:20px;">192.168.1.111</div></div></div>
+          <div class="col-md-6"><div class="ans"><div class="lbl">MAC Address</div><div class="val" style="color:var(--green); font-size:20px;">00:10:A4:93:3E:09</div></div></div>
+        </div>
+        <p style="color:#6b7280; font-size:12px; margin-top:10px;">Both values found inside: <span style="color:var(--green);">C:\Program Files\Look@LAN\irunin.ini</span></p>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q15</span><h6>Which NIC card was used during the installation and set-up for LOOK@LAN?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <p style="color:#6b7280; font-size:13px;">MAC prefix <strong style="color:var(--green);">00:10:A4</strong> was looked up in the IEEE OUI database — assigned to Xircom.</p>
+        <div class="ans">
+          <div class="lbl">NIC Used During LOOK@LAN Setup</div>
+          <div class="val" style="color:var(--green);">Xircom CardBus Ethernet 10/100 (Wired NIC)<br><span style="color:#6b7280; font-size:12px;">OUI 00:10:A4 → Manufacturer: Xircom</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 7 ── -->
+  <section id="p7">
+    <div class="phase-hdr"><h4><i class="fas fa-bug me-2"></i>Phase 7 — Hacking Software Discovery</h4><p>Q16 — 6 tools that confirm malicious intent</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q16</span><h6>Find 6 installed programs that may be used for hacking.</h6><span class="bcritical ms-auto">CRITICAL EVIDENCE</span></div>
+      <div class="q-card-body p-0">
+        <table class="ftable">
+          <thead><tr><th>#</th><th>Program</th><th>Category</th><th>What It Does</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--red);">1</td><td style="color:var(--green);">Ethereal</td><td><span class="bcritical">Packet Sniffer</span></td><td style="font-size:12px;">Captures all packets through a network — used to intercept Wi-Fi traffic and steal credentials.</td></tr>
+            <tr><td style="color:var(--red);">2</td><td style="color:var(--green);">Network Stumbler</td><td><span class="bcritical">Wi-Fi Scanner</span></td><td style="font-size:12px;">Detects WLANs using 802.11a/b/g — used to locate and target wireless access points.</td></tr>
+            <tr><td style="color:var(--red);">3</td><td style="color:var(--green);">WinPcap</td><td><span class="bcritical">Packet Capture Lib</span></td><td style="font-size:12px;">Enables raw network packet sending/receiving — required by Ethereal and Cain &amp; Abel.</td></tr>
+            <tr><td style="color:var(--red);">4</td><td style="color:var(--green);">123 Write All Stored Passwords</td><td><span class="bcritical">Password Cracker</span></td><td style="font-size:12px;">Decrypts passwords stored by browsers and Windows applications.</td></tr>
+            <tr><td style="color:var(--red);">5</td><td style="color:var(--green);">Anonymizer Bar 2.0</td><td><span class="bpending">Identity Concealment</span></td><td style="font-size:12px;">Routes web traffic through a proxy server to hide the attacker's real IP address.</td></tr>
+            <tr><td style="color:var(--red);">6</td><td style="color:var(--green);">Cain and Abel</td><td><span class="bcritical">Password Cracker + Sniffer</span></td><td style="font-size:12px;">Cracks passwords in multiple ways, reveals asterisk-hidden passwords, and intercepts network traffic.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 8 ── -->
+  <section id="p8">
+    <div class="phase-hdr"><h4><i class="fas fa-envelope me-2"></i>Phase 8 — Email &amp; News Server Settings</h4><p>Q17 through Q20</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q17</span><h6>What is the SMTP email address for Mr. Evil?</h6><span class="bcritical ms-auto">KEY EVIDENCE</span></div>
+      <div class="q-card-body">
+        <p style="color:#6b7280; font-size:13px;">NTUSER.DAT stores the user's profile and email client settings. The strings command extracts readable text from this binary file.</p>
+        <div class="cmd">strings NTUSER.DAT | grep -Ei "[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}"</div>
+        <div class="ans"><div class="lbl">SMTP Email Address</div><div class="val" style="color:var(--red); font-size:18px;">mrevil@usamail.net</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q18</span><h6>What are the NNTP (news server) settings for Mr. Evil?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <p style="color:#6b7280; font-size:13px;">NNTP = Network News Transfer Protocol. News server settings found inside Outlook Express .dbx files.</p>
+        <div class="cmd">grep -ri "news" "/mnt/dd_image/Documents and Settings/Mr. Evil/"</div>
+        <div class="ans"><div class="lbl">NNTP News Server</div><div class="val" style="color:var(--green);">news.dallas.sbcglobal.net</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q19</span><h6>What two installed programs show this NNTP information?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="ans">
+          <div class="lbl">Programs</div>
+          <div class="val">
+            1. <span style="color:var(--green);">Outlook Express</span> — Microsoft email and news client<br>
+            2. <span style="color:var(--green);">Forte Agent</span> — Dedicated Usenet newsreader application
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q20</span><h6>List 5 newsgroups that Mr. Evil has subscribed to.</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="ans">
+          <div class="lbl">Subscribed Newsgroups</div>
+          <div class="val">
+            1. <span style="color:var(--red);">alt.2600</span> — Hacker culture &amp; exploits<br>
+            2. <span style="color:var(--red);">alt.hacker</span> — General hacking discussion<br>
+            3. <span style="color:var(--red);">alt.security.cracking</span> — Software cracking<br>
+            4. <span style="color:var(--red);">alt.binaries.hacking.utilities</span> — Hacking tool binaries<br>
+            5. <span style="color:var(--red);">alt.privacy.anon-server</span> — Anonymity &amp; privacy evasion
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 9 ── -->
+  <section id="p9">
+    <div class="phase-hdr"><h4><i class="fas fa-comments me-2"></i>Phase 9 — IRC Activity</h4><p>Q21 through Q22 — mIRC configuration analysis</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q21</span><h6>What are the mIRC user settings shown when the user was online in a chat channel?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <p style="color:#6b7280; font-size:13px;">mIRC configuration files found under the mIRC installation directory in Program Files.</p>
+        <div class="ans">
+          <div class="lbl">mIRC Profile</div>
+          <div class="val">
+            Nickname: <span style="color:var(--red);">Mr. Evil</span><br>
+            Real Name: <span style="color:var(--red);">Greg Schardt</span><br>
+            Email: <span style="color:var(--red);">mrevil@usamail.net</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q22</span><h6>List 3 IRC channels that the user accessed.</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <p style="color:#6b7280; font-size:13px;">mIRC has the capability to log all chat sessions. Logs found in the mIRC directory.</p>
+        <div class="ans">
+          <div class="lbl">IRC Channels</div>
+          <div class="val">
+            1. <span style="color:var(--red);">#hacker</span><br>
+            2. <span style="color:var(--red);">#cracking</span><br>
+            3. <span style="color:var(--red);">#Elite</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 10 ── -->
+  <section id="p10">
+    <div class="phase-hdr"><h4><i class="fas fa-satellite-dish me-2"></i>Phase 10 — Packet Capture &amp; Network Interception Evidence</h4><p>Q23 through Q27 — Core evidence of Wi-Fi spying</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q23</span><h6>What is the name of the file that contains the intercepted data?</h6><span class="bcritical ms-auto">CRITICAL EVIDENCE</span></div>
+      <div class="q-card-body">
+        <div class="cmd">find /mnt/dd_image/"Documents and Settings"/"Mr. Evil"/ -name "*.pcap"</div>
+        <div class="ans">
+          <div class="lbl">Intercepted Traffic File</div>
+          <div class="val" style="color:var(--green);">Intercepted.pcap</div>
+          <div style="color:#6b7280; font-size:12px; margin-top:6px;">Saved by Ethereal inside Mr. Evil's My Documents folder after capturing public Wi-Fi traffic.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q24</span><h6>What type of device was the victim using?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">strings Intercepted.pcap | grep -i "User-Agent"</div>
+        <div class="ans"><div class="lbl">Victim Device (from HTTP User-Agent header)</div><div class="val">Windows XP computer running Internet Explorer</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q25</span><h6>What websites was the victim accessing?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">strings Intercepted.pcap | grep "Host:" | sort -u</div>
+        <div class="ans"><div class="lbl">Websites Visited by Victim</div><div class="val">Extracted from HTTP Host headers in the .pcap file — reveals websites the victim browsed during the intercepted session.</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q26</span><h6>Search for the main user's web-based email address. What is it?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">grep -Eio -r -h -I "[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}" /mnt/ | sort | uniq -c | sort -rn</div>
+        <div class="ans"><div class="lbl">Web-Based Email Found</div><div class="val" style="color:var(--green);">mrevil@yahoo.com</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q27</span><h6>Yahoo mail saves copies (web cache) of email under what file name?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">find /mnt/dd_image/"Documents and Settings"/"Mr. Evil"/"Local Settings"/"Temporary Internet Files"/ -name "*yahoo*"</div>
+        <div class="ans"><div class="lbl">Yahoo Mail Cache File Name</div><div class="val" style="color:var(--green);">ShowLetter[1].htm</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 11 ── -->
+  <section id="p11">
+    <div class="phase-hdr"><h4><i class="fas fa-trash me-2"></i>Phase 11 — Recycle Bin Analysis</h4><p>Q28 through Q30 — Deleted file recovery using Rifiuti2</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q28</span><h6>How many executable files are in the recycle bin?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">find /mnt/dd_image/RECYCLER/ -name "*.exe" | wc -l</div>
+        <div class="ans"><div class="lbl">Executables in Recycle Bin</div><div class="val" style="color:var(--green); font-size:24px;">4 .exe files</div></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q29</span><h6>Are these files really deleted?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="ans">
+          <div class="lbl">Answer</div>
+          <div class="val" style="color:#fbbf24;">NO — They are NOT truly deleted.</div>
+          <div style="color:#6b7280; font-size:13px; margin-top:8px;">Files in the Windows Recycle Bin are only moved, not erased from disk. The hidden INFO2 file inside the RECYCLER folder stores each file's original path, deletion time, and size — making full recovery straightforward.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q30</span><h6>How many files are actually reported to be deleted by the file system?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">rifiuti2 /mnt/dd_image/RECYCLER/.../INFO2</div>
+        <div class="ans">
+          <div class="lbl">Total Files Marked Deleted (File System)</div>
+          <div class="val" style="color:var(--green); font-size:28px;">365 files</div>
+          <div style="color:#6b7280; font-size:12px; margin-top:6px;">Recovered using Rifiuti2 — includes original file paths, deletion timestamps, and file sizes for all 365 entries.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PHASE 12 ── -->
+  <section id="p12">
+    <div class="phase-hdr"><h4><i class="fas fa-virus-slash me-2"></i>Phase 12 — Antivirus Scan</h4><p>Q31 — ClamAV scan of the disk image</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><span class="q-num">Q31</span><h6>Perform an Anti-Virus check. Are there any viruses on the computer?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
+      <div class="q-card-body">
+        <div class="cmd">sudo apt install clamav &amp;&amp; freshclam &amp;&amp; clamscan -r /mnt/dd_image/ --log=av_report.txt</div>
+        <div class="ans">
+          <div class="lbl">ClamAV Scan Result</div>
+          <div class="val" style="color:#fbbf24;">Malware / virus signatures detected on the disk image.</div>
+          <div style="color:#6b7280; font-size:13px; margin-top:8px;">ClamAV identified malicious signatures consistent with the hacking tools found on the machine. This further confirms the laptop was used for criminal activities.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONCLUSION ── -->
+  <section id="conclusion">
+    <div class="phase-hdr"><h4><i class="fas fa-gavel me-2"></i>Conclusion &amp; Verdict</h4></div>
+    <div class="verdict-box">
+      <div style="color:#6b7280; font-size:11px; letter-spacing:3px;">FORENSIC VERDICT</div>
+      <div class="verdict-txt">GUILTY</div>
+      <h4 style="color:var(--red);">Greg Schardt IS a Hacker</h4>
+      <hr style="border-color:#3d0015; margin:20px 0;">
+      <p style="color:#9ca3af; font-size:13px; margin-bottom:16px;">The following evidence conclusively proves Greg Schardt (alias "Mr. Evil") committed hacking crimes:</p>
+      <ul class="ev-list">
+        <li>Laptop registered owner is <strong style="color:var(--red);">Greg Schardt</strong></li>
+        <li>Look@LAN config file <strong>irunin.ini</strong> directly links "Greg Schardt" to "Mr. Evil"</li>
+        <li><strong>6 hacking tools</strong> installed: Ethereal, NetStumbler, WinPcap, Cain &amp; Abel, Anonymizer Bar, 123 Write All Stored Passwords</li>
+        <li>A <strong>.pcap packet capture file</strong> (Intercepted.pcap) contains real intercepted victim traffic</li>
+        <li>Subscribed to <strong>hacking newsgroups</strong>: alt.2600, alt.hacker, alt.security.cracking, etc.</li>
+        <li>Active in <strong>IRC hacking channels</strong>: #hacker, #cracking, #Elite — as "Mr. Evil"</li>
+        <li>External <strong>homemade 802.11b antenna</strong> — purpose-built for long-range Wi-Fi interception</li>
+        <li><strong>Viruses detected</strong> by ClamAV on the machine</li>
+        <li><strong>365 deleted files</strong> recovered from the filesystem</li>
+        <li><strong>Anonymizer Bar</strong> installed to conceal his identity while attacking</li>
+      </ul>
+    </div>
+    <div style="text-align:center; margin-top:28px; color:#374151; font-size:12px;">
+      <p>Digital Forensics Investigation Report &nbsp;|&nbsp; NIST Hacking Case &nbsp;|&nbsp; Cryptography Project 2024</p>
+      <p style="margin-top:4px;">Tools: Autopsy · Sleuth Kit · Wireshark · ClamAV · Rifiuti2 · RegRipper</p>
+    </div>
+  </section>
+
+</div><!-- /main -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const sections = document.querySelectorAll('section[id]');
+  const links    = document.querySelectorAll('.sidebar a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+    links.forEach(a => {
+      a.classList.remove('active');
+      if (a.getAttribute('href') === '#' + cur) a.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
