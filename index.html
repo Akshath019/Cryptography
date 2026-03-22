@@ -163,6 +163,12 @@
   <a href="#p10"><i class="fas fa-satellite-dish fa-fw me-2"></i>Packet Capture (Q23–Q27)</a>
   <a href="#p11"><i class="fas fa-trash fa-fw me-2"></i>Recycle Bin (Q28–Q30)</a>
   <a href="#p12"><i class="fas fa-virus-slash fa-fw me-2"></i>Antivirus (Q31)</a>
+  <div class="sb-section">Extra Analysis</div>
+  <a href="#attack-diagram"><i class="fas fa-diagram-project fa-fw me-2"></i>Attack Diagram</a>
+  <a href="#pcap-deep"><i class="fas fa-magnifying-glass fa-fw me-2"></i>Deep PCAP Analysis</a>
+  <a href="#hacker-culture"><i class="fas fa-skull fa-fw me-2"></i>Hacker Culture</a>
+  <a href="#legal"><i class="fas fa-scale-balanced fa-fw me-2"></i>Legal Consequences</a>
+  <a href="#chain-of-custody"><i class="fas fa-link fa-fw me-2"></i>Chain of Custody</a>
   <div class="sb-section">Result</div>
   <a href="#conclusion"><i class="fas fa-gavel fa-fw me-2"></i>Conclusion</a>
 </div>
@@ -226,7 +232,7 @@
           <hr style="border-color:#1f2937; margin:12px 0;">
           <div style="font-size:13px; text-align:left;">
             <div class="mb-2"><span style="color:#6b7280;">Alias:</span> <span style="color:var(--red);">Mr. Evil</span></div>
-            <div class="mb-2"><span style="color:#6b7280;">Email:</span> <span style="color:var(--green);">mrevil@usamail.net</span></div>
+            <div class="mb-2"><span style="color:#6b7280;">Email:</span> <span style="color:var(--green);"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="bfd2cddac9d6d3ffcaccded2ded6d391d1dacb">[email&#160;protected]</a></span></div>
             <div class="mb-2"><span style="color:#6b7280;">Method:</span> Wi-Fi Packet Sniffing</div>
             <div class="mb-2"><span style="color:#6b7280;">Targets:</span> Public Hotspots (Starbucks, T-Mobile)</div>
           </div>
@@ -483,7 +489,7 @@
       <div class="q-card-body">
         <p style="color:#6b7280; font-size:13px;">NTUSER.DAT stores the user's profile and email client settings. The strings command extracts readable text from this binary file.</p>
         <div class="cmd">strings NTUSER.DAT | grep -Ei "[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}"</div>
-        <div class="ans"><div class="lbl">SMTP Email Address</div><div class="val" style="color:var(--red); font-size:18px;">mrevil@usamail.net</div></div>
+        <div class="ans"><div class="lbl">SMTP Email Address</div><div class="val" style="color:var(--red); font-size:18px;"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="fa97889f8c9396ba8f899b979b9396d4949f8e">[email&#160;protected]</a></div></div>
       </div>
     </div>
 
@@ -539,7 +545,7 @@
           <div class="val">
             Nickname: <span style="color:var(--red);">Mr. Evil</span><br>
             Real Name: <span style="color:var(--red);">Greg Schardt</span><br>
-            Email: <span style="color:var(--red);">mrevil@usamail.net</span>
+            Email: <span style="color:var(--red);"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="bfd2cddac9d6d3ffcaccded2ded6d391d1dacb">[email&#160;protected]</a></span>
           </div>
         </div>
       </div>
@@ -597,7 +603,7 @@
       <div class="q-card-head"><span class="q-num">Q26</span><h6>Search for the main user's web-based email address. What is it?</h6><span class="bconfirm ms-auto">CONFIRMED</span></div>
       <div class="q-card-body">
         <div class="cmd">grep -Eio -r -h -I "[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}" /mnt/ | sort | uniq -c | sort -rn</div>
-        <div class="ans"><div class="lbl">Web-Based Email Found</div><div class="val" style="color:var(--green);">mrevil@yahoo.com</div></div>
+        <div class="ans"><div class="lbl">Web-Based Email Found</div><div class="val" style="color:var(--green);"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6c011e091a05002c150d040303420f0301">[email&#160;protected]</a></div></div>
       </div>
     </div>
 
@@ -691,20 +697,393 @@
     </div>
   </section>
 
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- EXTRA SECTION 1 — ATTACK DIAGRAM               -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="attack-diagram">
+    <div class="phase-hdr"><h4><i class="fas fa-diagram-project me-2"></i>Attack Diagram — How Greg Intercepted Wi-Fi Traffic</h4><p>Visual reconstruction of the attack methodology</p></div>
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-wifi" style="color:var(--green)"></i><h6>Network Attack Flow</h6><span class="bcritical ms-auto">BEYOND PPT</span></div>
+      <div class="q-card-body">
+        <p style="color:#6b7280; font-size:13px; margin-bottom:18px;">Greg Schardt parked near public Wi-Fi hotspots (Starbucks, T-Mobile) and used a homemade 802.11b antenna to boost signal range, allowing him to eavesdrop on traffic from unsuspecting victims connected to the same network.</p>
+
+        <!-- SVG Attack Diagram — fixed layout -->
+        <div style="overflow-x:auto; background:#030712; border-radius:8px; padding:16px;">
+        <svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:700px;display:block;margin:0 auto;font-family:'Courier New',monospace;">
+
+          <!-- ── ATTACKER BOX ── x=20, w=170 → right edge=190 -->
+          <rect x="20" y="60" width="170" height="140" rx="8" fill="#1a0010" stroke="#e94560" stroke-width="1.5"/>
+          <text x="105" y="90"  fill="#e94560" font-size="12" text-anchor="middle" font-weight="bold">ATTACKER</text>
+          <line x1="30" y1="97" x2="180" y2="97" stroke="#e9456040" stroke-width="1"/>
+          <text x="105" y="114" fill="#9ca3af" font-size="10" text-anchor="middle">Greg Schardt</text>
+          <text x="105" y="131" fill="#6b7280" font-size="9"  text-anchor="middle">Dell CPi Laptop</text>
+          <text x="105" y="147" fill="#6b7280" font-size="9"  text-anchor="middle">802.11b Antenna</text>
+          <text x="105" y="165" fill="#e94560" font-size="9"  text-anchor="middle">Ethereal</text>
+          <text x="105" y="181" fill="#e94560" font-size="9"  text-anchor="middle">WinPcap</text>
+
+          <!-- Arrow 1: Attacker → Hotspot  (190→280) -->
+          <line x1="192" y1="130" x2="278" y2="130" stroke="#e94560" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <polygon points="274,124 284,130 274,136" fill="#e94560"/>
+          <text x="236" y="118" fill="#e94560" font-size="9" text-anchor="middle">sniffs</text>
+          <text x="236" y="145" fill="#6b7280" font-size="8" text-anchor="middle">802.11b</text>
+
+          <!-- ── HOTSPOT BOX ── x=286, w=170 → right edge=456 -->
+          <rect x="286" y="44" width="170" height="172" rx="8" fill="#0f172a" stroke="#3b82f6" stroke-width="1.5"/>
+          <text x="371" y="74"  fill="#3b82f6" font-size="12" text-anchor="middle" font-weight="bold">PUBLIC Wi-Fi</text>
+          <line x1="296" y1="81" x2="446" y2="81" stroke="#3b82f640" stroke-width="1"/>
+          <text x="371" y="100" fill="#9ca3af" font-size="10" text-anchor="middle">T-Mobile / Starbucks</text>
+          <text x="371" y="118" fill="#6b7280" font-size="9"  text-anchor="middle">Open hotspot</text>
+          <text x="371" y="135" fill="#6b7280" font-size="9"  text-anchor="middle">No encryption</text>
+          <text x="371" y="158" fill="#fbbf24" font-size="9"  text-anchor="middle">⚠ Unencrypted HTTP</text>
+          <text x="371" y="175" fill="#fbbf24" font-size="9"  text-anchor="middle">visible to everyone</text>
+          <text x="371" y="205" fill="#6b7280" font-size="8"  text-anchor="middle">192.168.1.x subnet</text>
+
+          <!-- Arrow 2: Hotspot → Victim  (458→548) -->
+          <line x1="458" y1="130" x2="544" y2="130" stroke="#00ff41" stroke-width="1.5"/>
+          <polygon points="540,124 550,130 540,136" fill="#00ff41"/>
+          <text x="502" y="118" fill="#00ff41" font-size="9" text-anchor="middle">legitimate</text>
+          <text x="502" y="145" fill="#6b7280" font-size="8" text-anchor="middle">web session</text>
+
+          <!-- ── VICTIM BOX ── x=552, w=170 → right edge=722 -->
+          <rect x="552" y="60" width="170" height="140" rx="8" fill="#071a10" stroke="#00ff41" stroke-width="1.5"/>
+          <text x="637" y="90"  fill="#00ff41" font-size="12" text-anchor="middle" font-weight="bold">VICTIM</text>
+          <line x1="562" y1="97" x2="712" y2="97" stroke="#00ff4140" stroke-width="1"/>
+          <text x="637" y="114" fill="#9ca3af" font-size="10" text-anchor="middle">Windows XP PC</text>
+          <text x="637" y="131" fill="#6b7280" font-size="9"  text-anchor="middle">Internet Explorer</text>
+          <text x="637" y="148" fill="#6b7280" font-size="9"  text-anchor="middle">Browsing normally</text>
+          <text x="637" y="170" fill="#00ff41" font-size="9"  text-anchor="middle">mrevilrulez</text>
+          <text x="637" y="185" fill="#00ff41" font-size="9"  text-anchor="middle">@yahoo.com</text>
+
+          <!-- Arrow 3: Victim → Internet  (724→804) -->
+          <line x1="724" y1="130" x2="800" y2="130" stroke="#6b7280" stroke-width="1.5"/>
+          <polygon points="796,124 806,130 796,136" fill="#6b7280"/>
+
+          <!-- ── INTERNET BOX ── x=808, w=130 → right edge=938 -->
+          <rect x="808" y="80" width="130" height="100" rx="8" fill="#0f172a" stroke="#374151" stroke-width="1.5"/>
+          <text x="873" y="118" fill="#9ca3af" font-size="22" text-anchor="middle">🌐</text>
+          <text x="873" y="148" fill="#6b7280" font-size="10" text-anchor="middle">Internet</text>
+          <text x="873" y="164" fill="#6b7280" font-size="9"  text-anchor="middle">Yahoo Mail, etc.</text>
+
+          <!-- ── CAPTURE ARC: Attacker curves under → Victim ── -->
+          <path d="M 105 202 Q 371 285 637 202" stroke="#e94560" stroke-width="1.5" stroke-dasharray="5,3" fill="none"/>
+          <polygon points="630,200 639,208 644,198" fill="#e94560"/>
+          <text x="371" y="272" fill="#e94560" font-size="10" text-anchor="middle" font-weight="bold">All victim packets captured → saved to Intercepted.pcap</text>
+
+        </svg>
+        </div>
+
+        <div class="row g-3 mt-3">
+          <div class="col-md-4">
+            <div class="ans">
+              <div class="lbl">Step 1 — Locate Target</div>
+              <div class="val" style="font-size:13px;">Network Stumbler scans for nearby open Wi-Fi access points broadcasting their SSID.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="ans">
+              <div class="lbl">Step 2 — Intercept Traffic</div>
+              <div class="val" style="font-size:13px;">WinPcap + Ethereal put the wireless card in promiscuous mode, capturing all packets on the network — not just his own.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="ans">
+              <div class="lbl">Step 3 — Save Evidence</div>
+              <div class="val" style="font-size:13px;">Session saved to <span style="color:var(--green);">Intercepted.pcap</span>. HTTP was unencrypted in 2004 — credentials and emails visible in plaintext.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- EXTRA SECTION 2 — DEEP PCAP ANALYSIS           -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="pcap-deep">
+    <div class="phase-hdr"><h4><i class="fas fa-magnifying-glass me-2"></i>Deep PCAP Analysis — What Was Actually Stolen</h4><p>Going beyond Q23–Q27: analyzing the intercepted packet capture in detail</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-file-code" style="color:var(--green)"></i><h6>What is a .pcap file?</h6><span class="bcritical ms-auto">BEYOND PPT</span></div>
+      <div class="q-card-body">
+        <p style="color:#9ca3af; font-size:13px; line-height:1.9;">A <strong style="color:var(--green);">.pcap (Packet Capture)</strong> file stores a raw recording of all network packets that traveled through a network interface during a session. Every byte of data — including HTTP requests, login forms, cookies, and email content — is captured in full. In 2004, HTTPS was rarely used on public sites, meaning <strong style="color:var(--red);">all victim data traveled in plaintext</strong>.</p>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-layer-group" style="color:var(--green)"></i><h6>OSI Layer Breakdown of Captured Data</h6></div>
+      <div class="q-card-body p-0">
+        <table class="ftable">
+          <thead><tr><th>OSI Layer</th><th>Protocol</th><th>What Greg Could See</th><th>Risk Level</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--green);">Layer 2 — Data Link</td><td>802.11b (Wi-Fi)</td><td>MAC addresses of all devices on the network</td><td><span class="bconfirm">LOW</span></td></tr>
+            <tr><td style="color:var(--green);">Layer 3 — Network</td><td>IP</td><td>Source &amp; destination IP addresses of all traffic</td><td><span class="bconfirm">LOW</span></td></tr>
+            <tr><td style="color:var(--green);">Layer 4 — Transport</td><td>TCP / UDP</td><td>Which ports &amp; services victim connected to</td><td><span class="bpending">MEDIUM</span></td></tr>
+            <tr><td style="color:var(--red);">Layer 7 — Application</td><td>HTTP</td><td><strong>Full webpage content, form data, login credentials, emails</strong></td><td><span class="bcritical">CRITICAL</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-envelope-open-text" style="color:var(--red)"></i><h6>What the Intercepted Data Contained</h6></div>
+      <div class="q-card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="ans">
+              <div class="lbl">Victim's Email (Yahoo Mail)</div>
+              <div class="val" style="font-size:13px;">The victim was logged into Yahoo Mail. The entire email session — including email content — was captured and cached locally on Greg's machine as <span style="color:var(--green);">ShowLetter[1].htm</span>. Greg could read the victim's private emails.</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="ans">
+              <div class="lbl">HTTP Session Cookies</div>
+              <div class="val" style="font-size:13px;">Session authentication cookies were transmitted in HTTP headers — visible in the pcap. An attacker can replay these cookies to <strong style="color:var(--red);">hijack a logged-in session</strong> without ever knowing the password.</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="ans">
+              <div class="lbl">User-Agent String Revealed</div>
+              <div class="val" style="font-size:13px;">HTTP User-Agent: <span style="color:var(--green);">Mozilla/4.0 (compatible; MSIE; Windows XP)</span> — Greg knew exactly what browser and OS the victim was running, enabling targeted exploitation.</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="ans">
+              <div class="lbl">Why This is a Crime</div>
+              <div class="val" style="font-size:13px;">The victim never consented to their traffic being recorded. Even without extracting passwords, the act of <strong style="color:var(--red);">capturing another person's network traffic</strong> is illegal under federal wiretapping laws.</div>
+            </div>
+          </div>
+        </div>
+        <div class="ans" style="margin-top:14px;">
+          <div class="lbl">Key Forensic Insight</div>
+          <div class="val">The existence of <strong style="color:var(--green);">Intercepted.pcap</strong> is not just evidence of capability — it is evidence of an <strong style="color:var(--red);">active crime in progress</strong>. Greg didn't just have hacking tools installed; he actually used them on a real victim.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- EXTRA SECTION 3 — HACKER CULTURE               -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="hacker-culture">
+    <div class="phase-hdr"><h4><i class="fas fa-skull me-2"></i>Hacker Culture Context — This Was No Accident</h4><p>Why the newsgroups, IRC channels, and email alias prove intent</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-newspaper" style="color:var(--green)"></i><h6>What is "2600" in Hacker Culture?</h6><span class="bcritical ms-auto">BEYOND PPT</span></div>
+      <div class="q-card-body">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <p style="color:#9ca3af; font-size:13px; line-height:1.9;"><strong style="color:var(--green);">2600</strong> refers to the 2600 Hz tone that early phone phreakers (like John Draper, aka "Captain Crunch") used in the 1970s to exploit AT&amp;T's telephone switching system for free calls. The number became a symbol of the hacker underground. <span style="color:var(--red);">alt.2600</span> is one of the oldest and most notorious hacker newsgroups on Usenet.</p>
+            <p style="color:#9ca3af; font-size:13px; line-height:1.9; margin-top:10px;">Greg's subscriptions to <span style="color:var(--red);">alt.2600, alt.2600.cardz, alt.2600.codez, alt.2600.hackerz</span> — and many more — show he was <strong style="color:var(--red);">an active member of the hacking subculture</strong>, not an accidental user who stumbled upon these groups.</p>
+          </div>
+          <div class="col-md-4">
+            <div class="ans" style="height:100%;">
+              <div class="lbl">Newsgroups Subscribed</div>
+              <div class="val" style="font-size:12px; color:#9ca3af; line-height:2;">
+                <span style="color:var(--red);">alt.2600</span><br>
+                <span style="color:var(--red);">alt.2600.cardz</span> — stolen card data<br>
+                <span style="color:var(--red);">alt.2600.codez</span> — pirated software<br>
+                <span style="color:var(--red);">alt.2600.crackz</span> — crack files<br>
+                <span style="color:var(--red);">alt.2600.hackerz</span><br>
+                <span style="color:var(--red);">alt.hacking</span><br>
+                <span style="color:var(--red);">alt.binaries.hacking.utilities</span><br>
+                <span style="color:#6b7280;">+ many more…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-at" style="color:var(--red)"></i><h6>The Alias "Mr. Evil" — Evidence of Intent</h6></div>
+      <div class="q-card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="ans">
+              <div class="lbl">Email</div>
+              <div class="val" style="color:var(--red);">mrevilrulez@yahoo.com</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="ans">
+              <div class="lbl">IRC Nickname</div>
+              <div class="val" style="color:var(--red);">Mr. Evil</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="ans">
+              <div class="lbl">Windows Username</div>
+              <div class="val" style="color:var(--red);">Mr. Evil</div>
+            </div>
+          </div>
+        </div>
+        <div class="ans" style="margin-top:12px;">
+          <div class="lbl">Legal Significance</div>
+          <div class="val" style="font-size:13px;">In criminal law, using a consistent criminal alias across multiple platforms — email, IRC, operating system — demonstrates a <strong style="color:var(--red);">deliberate pattern of identity concealment and criminal intent</strong>. The Anonymizer Bar installation further supports this: Greg was actively trying to hide who he was while committing crimes.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-comments" style="color:var(--green)"></i><h6>IRC Channels — Active Criminal Community Membership</h6></div>
+      <div class="q-card-body p-0">
+        <table class="ftable">
+          <thead><tr><th>Channel</th><th>Purpose in Hacker Culture</th><th>What Members Share</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--red);">#hacker</td><td>General hacking discussion hub</td><td>Exploits, tools, techniques, targets</td></tr>
+            <tr><td style="color:var(--red);">#cracking</td><td>Software cracking &amp; piracy</td><td>Cracks, keygens, bypass methods</td></tr>
+            <tr><td style="color:var(--red);">#Elite</td><td>High-level hackers only</td><td>Zero-day exploits, advanced intrusion tactics</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- EXTRA SECTION 4 — LEGAL CONSEQUENCES           -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="legal">
+    <div class="phase-hdr"><h4><i class="fas fa-scale-balanced me-2"></i>Legal Consequences — What Laws Did Greg Break?</h4><p>Mapping the forensic evidence to actual US federal laws</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-gavel" style="color:var(--red)"></i><h6>Applicable US Federal Laws (as of 2004)</h6><span class="bcritical ms-auto">BEYOND PPT</span></div>
+      <div class="q-card-body p-0">
+        <table class="ftable">
+          <thead><tr><th>Law</th><th>What It Covers</th><th>Greg's Violation</th><th>Max Penalty</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="color:var(--red); font-weight:bold;">CFAA<br><span style="font-size:10px; color:#6b7280;">18 U.S.C. § 1030</span></td>
+              <td style="font-size:12px;">Computer Fraud and Abuse Act — unauthorized access to computers &amp; networks</td>
+              <td style="font-size:12px;">Intercepting victim's network traffic without consent; accessing victim's computer data</td>
+              <td style="color:var(--red); font-size:12px;">Up to 10 years prison</td>
+            </tr>
+            <tr>
+              <td style="color:var(--red); font-weight:bold;">ECPA<br><span style="font-size:10px; color:#6b7280;">18 U.S.C. § 2511</span></td>
+              <td style="font-size:12px;">Electronic Communications Privacy Act — illegal wiretapping &amp; interception</td>
+              <td style="font-size:12px;">Using Ethereal to capture and record the victim's Wi-Fi communications without consent</td>
+              <td style="color:var(--red); font-size:12px;">Up to 5 years prison</td>
+            </tr>
+            <tr>
+              <td style="color:var(--red); font-weight:bold;">Identity Theft<br><span style="font-size:10px; color:#6b7280;">18 U.S.C. § 1028</span></td>
+              <td style="font-size:12px;">Fraud and related activity — stealing credentials / identity information</td>
+              <td style="font-size:12px;">Intercepting the victim's Yahoo email session and personal login data</td>
+              <td style="color:var(--red); font-size:12px;">Up to 15 years prison</td>
+            </tr>
+            <tr>
+              <td style="color:var(--red); font-weight:bold;">Credit Card Fraud<br><span style="font-size:10px; color:#6b7280;">18 U.S.C. § 1029</span></td>
+              <td style="font-size:12px;">Access device fraud — stealing payment card info</td>
+              <td style="font-size:12px;">Allegation that he targeted credit card numbers in intercepted traffic</td>
+              <td style="color:var(--red); font-size:12px;">Up to 10 years prison</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-balance-scale" style="color:var(--green)"></i><h6>Would This Evidence Hold Up in Court?</h6></div>
+      <div class="q-card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="ans">
+              <div class="lbl" style="color:var(--green);">✅ Strong Evidence</div>
+              <div class="val" style="font-size:13px; line-height:1.9;">
+                • MD5 hash verified — image untampered (admissible)<br>
+                • irunin.ini directly links real name to alias<br>
+                • Intercepted.pcap proves the act, not just intent<br>
+                • 6 hacking tools = deliberate, not accidental<br>
+                • Homemade antenna = premeditation
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="ans">
+              <div class="lbl" style="color:var(--red);">⚠ Potential Defense Arguments</div>
+              <div class="val" style="font-size:13px; line-height:1.9;">
+                • Laptop was found "abandoned" — ownership disputed<br>
+                • Tools could be claimed for research/education<br>
+                • No direct proof he extracted credit cards<br>
+                • Chain of custody must be airtight from discovery<br>
+                • 2004 Wi-Fi laws were less developed than today
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ans" style="margin-top:14px;">
+          <div class="lbl">Prosecutor's Strongest Argument</div>
+          <div class="val">The combination of <strong style="color:var(--red);">identity proof (irunin.ini)</strong> + <strong style="color:var(--red);">active capture file (Intercepted.pcap)</strong> + <strong style="color:var(--red);">homemade antenna</strong> + <strong style="color:var(--red);">6 hacking tools</strong> makes a circumstantial case extremely strong. No innocent explanation covers all four simultaneously.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- EXTRA SECTION 5 — CHAIN OF CUSTODY             -->
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="chain-of-custody">
+    <div class="phase-hdr"><h4><i class="fas fa-link me-2"></i>Chain of Custody &amp; Forensic Methodology</h4><p>Why our forensic process ensures evidence is legally admissible</p></div>
+
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-shield-halved" style="color:var(--green)"></i><h6>Why MD5 Hash Verification Matters</h6><span class="bcritical ms-auto">BEYOND PPT</span></div>
+      <div class="q-card-body">
+        <p style="color:#9ca3af; font-size:13px; line-height:1.9;">Before analyzing any evidence, a forensic investigator must prove that the copy of data they're working on is <strong style="color:var(--green);">bit-for-bit identical</strong> to the original. If a single byte changes — even accidentally — the entire investigation can be thrown out in court.</p>
+        <div class="row g-3 mt-1">
+          <div class="col-md-4">
+            <div class="ans">
+              <div class="lbl">MD5 Hash Verified</div>
+              <div class="val" style="font-size:11px; word-break:break-all; color:var(--green);">aee4fcd9301c03b3b054623ca261959a</div>
+              <div style="color:#6b7280; font-size:11px; margin-top:6px;">Hash matches acquisition → image is untampered</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="ans">
+              <div class="lbl">Read-Only Mounting</div>
+              <div class="val" style="font-size:13px;">Image was mounted with <span style="color:var(--green);">--read-only</span> flag via losetup. This ensures the investigator cannot accidentally modify the disk, preserving original timestamps and data.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="ans">
+              <div class="lbl">Write Blocker Principle</div>
+              <div class="val" style="font-size:13px;">In physical forensics, a hardware write blocker is used. Here, the read-only mount + hash verification serves the same purpose — <strong style="color:var(--green);">no evidence was modified during investigation.</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-card-head"><i class="fas fa-list-check" style="color:var(--green)"></i><h6>Forensic Investigation Methodology — Why We Did Things In Order</h6></div>
+      <div class="q-card-body">
+        <div class="tl">
+          <div class="tl-item">
+            <div class="tl-time">Step 1 — Acquisition</div>
+            <div class="tl-event">Downloaded all 8 image parts, merged them. Hash verified before touching anything. This is the foundation — if this step is wrong, everything else is inadmissible.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Step 2 — Non-Volatile Data First</div>
+            <div class="tl-event">Registry, SAM, event logs — these are stored permanently and won't change. Analyzed before anything that could be affected by time (like timestamps).</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Step 3 — User Activity Analysis</div>
+            <div class="tl-event">Email, IRC, newsgroups, browsing history — establishes behavioral profile and timeline of criminal activity.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Step 4 — Network Evidence</div>
+            <div class="tl-event">The .pcap file is the smoking gun — analyzed last because it requires the most context (knowing the suspect's identity and tools first makes the capture undeniable).</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Step 5 — Recovery &amp; AV</div>
+            <div class="tl-event">Recycle bin recovery and antivirus scan — demonstrates depth of investigation and surfaces any additional hidden malicious activity.</div>
+          </div>
+        </div>
+        <div class="ans" style="margin-top:10px;">
+          <div class="lbl">The Golden Rule of Digital Forensics</div>
+          <div class="val"><strong style="color:var(--green);">Never work on the original.</strong> Always work on a verified copy. Document every action. Every command run in this investigation was logged, and the original disk image was never modified — making all findings legally defensible.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </div><!-- /main -->
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-  const sections = document.querySelectorAll('section[id]');
-  const links    = document.querySelectorAll('.sidebar a');
-  window.addEventListener('scroll', () => {
-    let cur = '';
-    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
-    links.forEach(a => {
-      a.classList.remove('active');
-      if (a.getAttribute('href') === '#' + cur) a.classList.add('active');
-    });
-  });
-</script>
-</body>
-</html>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-s
